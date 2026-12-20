@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ma journée</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #111; color: #fff; margin: 0; padding: 20px; max-width: 600px; margin: auto; }
+  h1 { text-align: center; }
+  h2 { border-bottom: 1px solid #444; padding-bottom: 6px; margin-top: 30px; }
+  textarea, input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: none; background: #222; color: #fff; font-size: 16px; margin-top: 8px; }
+  button { background: #2f81f7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 16px; margin-top: 8px; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  .idee { background: #222; padding: 12px; border-radius: 8px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Ma journée</h1>
+<p id="date" style="text-align:center;color:#aaa;"></p>
+
+<h2>Mes objectifs</h2>
+<textarea id="objectifs" rows="4" placeholder="Écris tes objectifs ici..."></textarea>
+
+<h2>Mes 3 priorités du jour</h2>
+<input id="p1" placeholder="Priorité 1">
+<input id="p2" placeholder="Priorité 2">
+<input id="p3" placeholder="Priorité 3">
+
+<h2>Mes questions</h2>
+<textarea id="questions" rows="3" placeholder="Qu'est-ce que je veux comprendre aujourd'hui ?"></textarea>
+
+<h2>Idée du jour</h2>
+<div class="idee" id="idee"></div>
+
+<h2>Rappels</h2>
+<ul id="liste"></ul>
+<input id="nouveau" placeholder="Ajouter un rappel">
+<button onclick="ajouter()">Ajouter</button>
+
+<script>
+const idees = [
+  "Avance un peu sur ton objectif principal, même 20 minutes.",
+  "Lis quelques pages de ton livre avant de dormir.",
+  "Note une chose que tu as apprise aujourd'hui.",
+  "Fais le bilan de ta journée avant de te coucher.",
+  "Fais d'abord la tâche la plus difficile."
+];
+document.getElementById('date').textContent = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+document.getElementById('idee').textContent = idees[new Date().getDate() % idees.length];
+
+['objectifs','p1','p2','p3','questions'].forEach(id => {
+  const el = document.getElementById(id);
+  el.value = localStorage.getItem(id) || '';
+  el.addEventListener('input', () => localStorage.setItem(id, el.value));
+});
+
+let rappels = JSON.parse(localStorage.getItem('rappels') || '[]');
+function afficher() {
+  const ul = document.getElementById('liste');
+  ul.innerHTML = '';
+  rappels.forEach((r, i) => {
+    const li = document.createElement('li');
+    li.textContent = r + ' ';
+    const b = document.createElement('button');
+    b.textContent = 'x';
+    b.onclick = () => { rappels.splice(i, 1); sauver(); };
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+}
+function sauver() { localStorage.setItem('rappels', JSON.stringify(rappels)); afficher(); }
+function ajouter() {
+  const champ = document.getElementById('nouveau');
+  if (champ.value.trim()) { rappels.push(champ.value.trim()); champ.value = ''; sauver(); }
+}
+afficher();
+</script>
+
+</body>
+</html>
